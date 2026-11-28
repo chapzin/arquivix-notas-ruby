@@ -282,7 +282,7 @@ Plans are `free`, `solo`, `equipe`, `empresa` and `escala` (and `self-hosted` on
 ```ruby
 ArquivixNotas::Client.new(
   api_key: "arquivix_test_...",          # falls back to ENV["ARQUIVIX_API_KEY"]
-  base_url: "https://api.notas.arquivix.com", # falls back to ENV["ARQUIVIX_BASE_URL"], then the default
+  base_url: "https://api-notas.arquivix.com", # falls back to ENV["ARQUIVIX_BASE_URL"], then the default
   prefix: "v1",
   timeout: 30,                        # open/read/write timeout, seconds
   allow_insecure_http: false          # http:// only for loopback and private hosts

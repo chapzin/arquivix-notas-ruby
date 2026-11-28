@@ -45,7 +45,7 @@ RSpec.describe "API contract coverage" do
 
   it "targets the contract version the SDK was written for" do
     expect(CONTRACT["info"]["version"]).to eq(ArquivixNotas::API_CONTRACT_VERSION)
-    expect(CONTRACT["servers"].first["url"]).to eq("https://api.notas.arquivix.com/v1")
+    expect(CONTRACT["servers"].first["url"]).to eq("https://api-notas.arquivix.com/v1")
   end
 
   it "implements all operations of the contract and nothing else" do

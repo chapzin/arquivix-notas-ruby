@@ -8,7 +8,7 @@ module ArquivixNotas
   #   client = ArquivixNotas::Client.new(api_key: "arquivix_live_xxx")  # or ARQUIVIX_API_KEY
   #   companies, error = client.companies.list(limit: 10)
   class Client
-    DEFAULT_BASE_URL = "https://api.notas.arquivix.com"
+    DEFAULT_BASE_URL = "https://api-notas.arquivix.com"
     ENV_API_KEY = "ARQUIVIX_API_KEY"
     ENV_BASE_URL = "ARQUIVIX_BASE_URL"
 

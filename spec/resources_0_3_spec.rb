@@ -326,7 +326,7 @@ RSpec.describe "resources added in API contract 0.3.0" do
   end
 
   describe "integrations" do
-    let(:connection) { { id: "n_1", companyId: "c_1", provider: "stripe", environment: "test", state: "draft", webhookUrl: "https://api.notas.arquivix.com/x", createdAt: "2026-11-24" } }
+    let(:connection) { { id: "n_1", companyId: "c_1", provider: "stripe", environment: "test", state: "draft", webhookUrl: "https://api-notas.arquivix.com/x", createdAt: "2026-11-24" } }
 
     it "providers list and connection create returns the secrets once" do
       stub_request(:get, "#{BASE_URL}/v1/integrations/providers").to_return(status: 200, body: body_of([{ id: "stripe", name: "Stripe", version: "1", supportedFlows: ["charge"], credentialFields: [], webhookInstructions: { en: "a", pt: "b" } }]), headers: json_headers)
