@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: rubocop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: Lint
+        run: bundle exec rubocop
+
+  test:
+    name: rspec (Ruby ${{ matrix.ruby }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.2", "3.3", "3.4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run unit + contract coverage suite
+        run: bundle exec rspec
+      - name: Build the gem
+        run: gem build arquivix-notas.gemspec
+      # Contract tests (spec/contract) auto-skip unless the environment is
+      # configured. To run them against a live environment, add a gated job that
+      # exports ARQUIVIX_API_KEY / ARQUIVIX_BASE_URL from repository secrets, e.g.:
+      #
+  # contract:
+  #   if: github.event_name == 'push'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: ruby/setup-ruby@v1
+  #       with: { ruby-version: "3.4", bundler-cache: true }
+  #     - run: bundle exec rspec spec/contract
+  #       env:
+  #         ARQUIVIX_API_KEY: ${{ secrets.ARQUIVIX_API_KEY }}
+  #         ARQUIVIX_BASE_URL: ${{ secrets.ARQUIVIX_BASE_URL }}
