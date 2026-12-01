@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Docs
+
+- README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
+
 ## 0.3.0 (2026-11-24)
 
 Updates the SDK to the public API contract 0.3.0 (94 operations, `spec/openapi.json`).
