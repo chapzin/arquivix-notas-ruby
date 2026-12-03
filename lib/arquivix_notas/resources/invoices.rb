@@ -59,22 +59,24 @@ module ArquivixNotas
       end
 
       # +customerTaxId+ filters by the customer's CPF or CNPJ (digits).
+      # +type+ is "nfse", "nfe", "nfce" or "all"; +origin+ is "dashboard",
+      # "api", "integration", "schedule" or "import".
       def list(companyId: nil, status: nil, from: nil, to: nil, externalId: nil,
-               customerTaxId: nil, limit: nil, cursor: nil)
+               customerTaxId: nil, type: nil, origin: nil, limit: nil, cursor: nil)
         query = {
           companyId: companyId, status: status, from: from, to: to,
           externalId: externalId, customerTaxId: customerTaxId,
-          limit: limit, cursor: cursor
+          type: type, origin: origin, limit: limit, cursor: cursor
         }
         @t.list_page("/invoices", query, mapper: INVOICE_MAPPER)
       end
 
       def iterate(companyId: nil, status: nil, from: nil, to: nil, externalId: nil,
-                  customerTaxId: nil, limit: nil, cursor: nil, &block)
+                  customerTaxId: nil, type: nil, origin: nil, limit: nil, cursor: nil, &block)
         query = {
           companyId: companyId, status: status, from: from, to: to,
           externalId: externalId, customerTaxId: customerTaxId,
-          limit: limit, cursor: cursor
+          type: type, origin: origin, limit: limit, cursor: cursor
         }
         @t.iterate("/invoices", query, mapper: INVOICE_MAPPER, &block)
       end
@@ -115,8 +117,9 @@ module ArquivixNotas
         )
       end
 
-      def pdf(id)
-        @t.request_raw("GET", "/invoices/#{Util.enc(id)}/pdf")
+      # +layout+ ("80mm" or "a4") picks the DANFE layout of an NF-e or NFC-e.
+      def pdf(id, layout: nil)
+        @t.request_raw("GET", "/invoices/#{Util.enc(id)}/pdf", query: { layout: layout })
       end
 
       def xml(id)
@@ -158,6 +161,68 @@ module ArquivixNotas
           idempotency_key: idempotency_key,
           type: Types::InvoiceEmailResult
         )
+      end
+
+      # --- NF-e and NFC-e (homologação only for now) ---
+
+      # The invoice with the given +externalId+ (NFS-e, NF-e or NFC-e).
+      def get_by_external_id(external_id)
+        @t.request("GET", "/invoices/external/#{Util.enc(external_id)}")
+      end
+
+      # Check an NF-e or NFC-e body (+type+ "nfe" or "nfce") without issuing.
+      def validate(params, include_xml: nil)
+        @t.request("POST", "/invoices/validate", json: params, query: { includeXml: include_xml })
+      end
+
+      # Send the corrected body of a rejected NF-e or NFC-e.
+      def resubmit(id, params)
+        @t.request("PUT", "/invoices/#{Util.enc(id)}", json: params)
+      end
+
+      # Correction letter of an NF-e (15 to 1000 characters).
+      def correct(id, correction)
+        @t.request("POST", "/invoices/#{Util.enc(id)}/corrections", json: { correction: correction })
+      end
+
+      # Give up on a rejected NF-e or NFC-e.
+      def discard(id)
+        @t.request("POST", "/invoices/#{Util.enc(id)}/discard")
+      end
+
+      # Ask the SEFAZ for the final answer of an NF-e or NFC-e.
+      def sync(id)
+        @t.request("POST", "/invoices/#{Util.enc(id)}/sync")
+      end
+
+      # XML of an event (cancellation, correction letter).
+      def event_xml(id, event_id)
+        @t.request_raw("GET", "/invoices/#{Util.enc(id)}/events/#{Util.enc(event_id)}/xml")
+      end
+
+      # Last number of each series. +type+ is "nfe" or "nfce".
+      def numbering(type:, companyId: nil)
+        @t.request("GET", "/invoices/numbering", query: { type: type, companyId: companyId })
+      end
+
+      # Unused number ranges of each series.
+      def number_gaps(type:, companyId: nil)
+        @t.request("GET", "/invoices/number-gaps", query: { type: type, companyId: companyId })
+      end
+
+      # Inutilize a range of numbers. +params+: type, companyId, series,
+      # start, end, justification.
+      def create_inutilization(params, idempotency_key: nil)
+        @t.request("POST", "/invoices/inutilizations", json: params, idempotency_key: idempotency_key)
+      end
+
+      def list_inutilizations(type:, companyId: nil, status: nil, limit: nil, cursor: nil)
+        query = { type: type, companyId: companyId, status: status, limit: limit, cursor: cursor }
+        @t.list_page("/invoices/inutilizations", query)
+      end
+
+      def inutilization_xml(id, type:)
+        @t.request_raw("GET", "/invoices/inutilizations/#{Util.enc(id)}/xml", query: { type: type })
       end
     end
   end

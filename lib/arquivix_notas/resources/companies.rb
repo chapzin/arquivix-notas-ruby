@@ -38,6 +38,24 @@ module ArquivixNotas
       def remove(id)
         @t.request("DELETE", "/companies/#{Util.enc(id)}")
       end
+
+      # Revenue of the year against the limit of the regime (MEI or Simples
+      # Nacional), month by month, with top customers and services. Without
+      # +year+, the current year. Returns a Hash with the snake_case fields of
+      # the contract (faturado_ano, limite_vigente, percentual_usado, faixa, ...).
+      def revenue_summary(id, year: nil)
+        @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year })
+      end
+
+      # NF-e and NFC-e settings of the company. +check: "sefaz"+ asks the SEFAZ
+      # for the state registration.
+      def get_nfe_settings(id, check: nil)
+        @t.request("GET", "/companies/#{Util.enc(id)}/nfe-settings", query: { check: check })
+      end
+
+      def update_nfe_settings(id, **params)
+        @t.request("PUT", "/companies/#{Util.enc(id)}/nfe-settings", json: params)
+      end
     end
   end
 end

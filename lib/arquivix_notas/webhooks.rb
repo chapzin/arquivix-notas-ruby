@@ -22,6 +22,44 @@ module ArquivixNotas
       nfse.invoice.cancelled
       nfse.invoice.cancellation_rejected
       nfse.invoice.taker_rejected
+      nfe.document.authorized
+      nfe.document.rejected
+      nfe.document.denied
+      nfe.document.failed
+      nfe.document.reconciliation_required
+      nfe.document.manual_review
+      nfe.document.documents_ready
+      nfe.document.email_sent
+      nfe.document.email_failed
+      nfe.document.cancelled
+      nfe.document.cancellation_rejected
+      nfe.document.corrected
+      nfe.inutilization.completed
+      nfe.inutilization.rejected
+      nfce.document.authorized
+      nfce.document.rejected
+      nfce.document.denied
+      nfce.document.failed
+      nfce.document.reconciliation_required
+      nfce.document.manual_review
+      nfce.document.documents_ready
+      nfce.document.email_sent
+      nfce.document.email_failed
+      nfce.document.cancelled
+      nfce.document.cancellation_rejected
+      nfce.inutilization.completed
+      nfce.inutilization.rejected
+      nfce.contingency.deadline_near
+      nfe.contingency.entered
+      nfe.contingency.exited
+      cte.document.authorized
+      cte.document.rejected
+      cte.document.denied
+      cte.document.reconciliation_required
+      cte.document.manual_review
+      cte.document.cancelled
+      cte.document.cancellation_rejected
+      cte.document.corrected
     ].freeze
 
     module_function

@@ -26,6 +26,12 @@ module ArquivixNotas
         )
       end
 
+      # Whether a procurador certificate can sign for the company
+      # ({ "available", "taxId", "companyProxy" }).
+      def procurador(company_id)
+        @t.request("GET", "/companies/#{Util.enc(company_id)}/certificates/procurador")
+      end
+
       def remove(company_id, certificate_id)
         @t.request(
           "DELETE",

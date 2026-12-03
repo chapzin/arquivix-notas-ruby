@@ -6,6 +6,26 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0 (2026-12-03)
+
+Follows the public API contract 0.4.0 (`spec/openapi.json`, 129 operations, 50 webhook events).
+
+### Added
+
+- `companies.revenue_summary(id, year: nil)` (`GET /companies/{id}/revenue-summary`): revenue of the year against the limit of the regime, month by month, with top customers and services.
+- NF-e and NFC-e (homologação only for now): `invoices.get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`; `companies.get_nfe_settings` / `update_nfe_settings`. `invoices.create` takes the NF-e body (`type: "nfe" | "nfce"`).
+- CT-e (homologação only for now): new `client.cte` with `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml`.
+- `dps_sequence.check` / `confirm`, `certificates.procurador`, `integration_operations.list_pending|get|resolve|ignore`.
+- New filters: `invoices.list|iterate(type:, origin:)`, `invoices.pdf(id, layout:)`, `schedules.list|iterate|runs|iterate_runs(type:)`, `service_favorites.list(id, kind:)`, `webhooks.deliveries.list|iterate(invoice_id:, document_id:, event_type:, status:)`.
+- `Webhooks::EVENTS` has the 50 events of the contract (`nfe.*`, `nfce.*`, `cte.*`).
+- Preview, outside the contract: `client.service_codes.suggest(q, company_id: nil)` for `GET /service-codes/suggest`. The route is not published yet and may answer `404` until it is.
+- `README.pt-BR.md`.
+
+### Changed
+
+- `API_CONTRACT_VERSION` is `0.4.0`. In the contract, `CustomerAddress` lost `country` and `municipalityCode` and gained `cityCode`, `complement`, `district` and `number` (every field but `complement` is required).
+- The new NF-e, NFC-e, CT-e and revenue results are Hashes for now.
+
 ## 0.3.0 (2026-11-24)
 
 Updates the SDK to the public API contract 0.3.0 (94 operations, `spec/openapi.json`).
@@ -17,7 +37,7 @@ Updates the SDK to the public API contract 0.3.0 (94 operations, `spec/openapi.j
 - **Nullable fields.** Company (`tradeName`, address fields, `municipalReg`, `defaultServiceCode`, tax rates) and invoice (`emailStatus`, `lastEmailStatus`, `cancellationReason`, `portalFlag`) fields can be `nil`; `invoices.calculate` `classification`, `applicability` and `calculation` can be `nil`. `nfseNumber`, `dpsNumber` and `DpsSequence#lastNumber` are integers. `error.details` in a batch result can be an Array of issues or a Hash. `billing.plan` `stripe_subscription` is a boolean and `pix_subscription` a Hash or `nil`.
 - `invoices.send_email` and `imports.emit` send no body when called without parameters.
 
-- **Plan slugs.** `developer`, `growth`, `scale` and `volume` no longer exist: the slugs are `free`, `solo`, `equipe`, `empresa` and `escala` (plus `self-hosted`). Read `slug` as an open string; docs and tests changed.
+- **Plan slugs.** `developer`, `growth`, `scale` and `volume` no longer exist: the slugs are `free`, `solo`, `equipe`, `empresa` and `escala`. Read `slug` as an open string; docs and tests changed.
 - **`invoices.create` with `options.type` `SCHEDULE`** no longer returns an invoice: it returns a `Types::Schedule` (snake_case fields). `RECURRING` (with `options.recurrence`) behaves the same way. `IMMEDIATE` still returns a `Types::Invoice`.
 - **`credits.balance`**: `Types::CreditBalance` lost `tenantId`, `overageUnits` and `overageAmountCents`; it now has `balance`, `planRemaining`, `avulsoBalance` and `hardLimit`.
 - **`billing.plan`**: `usage.overage_units` and `usage.overage_amount_cents` are gone; `usage.avulso_balance` is new, and `subscription` has `stripe_portal_available`, `stripe_subscription` and `pix_subscription`. A workspace without a plan answers 404 with `code` `NO_PLAN_ASSIGNED`.

@@ -1,6 +1,6 @@
 # arquivix-notas
 
-Ruby SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register companies, calculate taxes, issue Brazilian service invoices (NFS-e), follow them by webhook and download the PDF and XML, from Ruby 3.2+.
+Ruby SDK for the [Arquivix](https://notas.arquivix.com) Notas API. Register companies, calculate taxes, issue Brazilian invoices (NFS-e, NF-e, NFC-e and CT-e), follow them by webhook and download the PDF and XML, from Ruby 3.2+.
 
 - **Result-style returns.** Every call returns `[data, error]` where exactly one is `nil`. API, network and timeout failures are values, never raised. The error carries the server's stable `code`, the HTTP `status`, the `request_id`, field-level `details` and `retry_after`.
 - **Pagination built in.** Lists return `Types::Paginated`, and `iterate` walks every page.
@@ -8,7 +8,9 @@ Ruby SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register comp
 - **Webhook signature check** in constant time.
 - **No runtime dependencies**: it uses `net/http`, `uri`, `json` and `openssl` from the standard library. Library only, no CLI.
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.3.0, 94 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.4.0, 129 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
 
 ## Installation
 
@@ -118,6 +120,37 @@ client.schedules.pause(schedule.id)
 client.schedules.resume(schedule.id)
 runs, = client.schedules.runs(schedule.id) # every attempt, newest first
 client.schedules.cancel(schedule.id)       # final
+```
+
+### Revenue of the year against the MEI limit
+
+```ruby
+summary, error = client.companies.revenue_summary(company_id, year: 2026)
+# summary["faturado_ano"], summary["limite_vigente"], summary["percentual_usado"],
+# summary["faixa"] ("ok", "atencao", "passou" or nil), summary["por_mes"] (12 months)
+```
+
+Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract.
+
+### NF-e, NFC-e and CT-e (homologação)
+
+Available in the test environment only for now (a live key answers `NFE_PRODUCTION_DISABLED`). The NF-e, NFC-e and CT-e results are Hashes with the fields of `spec/openapi.json`.
+
+```ruby
+settings, _ = client.companies.get_nfe_settings(company_id, check: "sefaz")
+check, _ = client.invoices.validate(nfe_body) # dry-run, nothing is issued
+accepted, _ = client.invoices.create(nfe_body, idempotency_key: "pedido-1")
+gaps, _ = client.invoices.number_gaps(type: "nfe", companyId: company_id)
+ready, _ = client.cte.readiness(company_id)
+```
+
+### Suggest a service code (preview)
+
+`service_codes.suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+
+```ruby
+data, _ = client.service_codes.suggest("criação de sites", company_id: company_id)
+# data["candidatos"][0]["cTribNac"], ["descricao"], ["confianca"]; data["aviso_mei"] for a MEI company
 ```
 
 ### Look up a CNPJ, saved customers and favorite services
@@ -270,9 +303,10 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Namespace | Methods |
 | --- | --- |
-| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate` |
-| `client.certificates` | `upload`, `list`, `remove` |
-| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review` |
+| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings` |
+| `client.certificates` | `upload`, `list`, `remove`, `procurador` |
+| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml` |
+| `client.cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
 | `client.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `runs`, `iterate_runs` |
 | `client.imports` | `start`, `list`, `get`, `emit`, `rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |
 | `client.customers` | `search`, `iterate`, `get`, `update`, `remove` |
@@ -280,22 +314,23 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.service_favorites` | `list`, `create`, `remove` |
 | `client.accountant_package` | `get`, `update`, `send_package`, `list_sends` |
 | `client.invoice_package` | `summary`, `download` |
-| `client.dps_sequence` | `get`, `set` |
+| `client.dps_sequence` | `get`, `set`, `check`, `confirm` |
 | `client.fiscal_profiles` | `list`, `upsert`, `approve` |
 | `client.service_tax_profiles` | `list`, `create`, `update`, `remove`, `approve` |
 | `client.fiscal_portal` | `status` |
 | `client.integrations` | `list_providers` |
 | `client.integration_connections` | `list`, `create`, `get`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
-| `client.integration_operations` | `complete_customer`, `retry` |
+| `client.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry` |
 | `client.webhooks` | `list`, `create`, `remove`, `test`, plus `deliveries.list/iterate/stats/retry` |
 | `client.credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |
 | `client.billing` | `plan`, `usage` |
 | `client.plans` | `list`, `get` (public prices, no API key; `cycle: "annual"` for the discounted price), `quote` (outside the contract) |
 | `client.health` | `live`, `ready` |
+| `client.service_codes` | `suggest` (preview, outside the contract for now) |
 
 Every operationId of the contract maps to one of these methods: the table is in `spec/support_operations.rb` and `spec/contract/operations_spec.rb` fails when `spec/openapi.json` gains an operation the SDK does not implement.
 
-Plans are `free`, `solo`, `equipe`, `empresa` and `escala` (and `self-hosted` on a self-hosted instance); treat the slug as an open string and read the allowance from the plan. Credits are plan notes plus loose notes (`balance`, `planRemaining`, `avulsoBalance`); there is no overage billing, and `credits.preview_purchase(units: 10)` prices a one-off purchase (buying is done in the dashboard). Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. Immutable response types live under `ArquivixNotas::Types` as `Data` classes whose members mirror the wire format (for example `Types::Invoice#accessKey`).
+Plans are `free`, `solo`, `equipe`, `empresa` and `escala`; treat the slug as an open string and read the allowance from the plan. Credits are plan notes plus loose notes (`balance`, `planRemaining`, `avulsoBalance`); there is no overage billing, and `credits.preview_purchase(units: 10)` prices a one-off purchase (buying is done in the dashboard). Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. Immutable response types live under `ArquivixNotas::Types` as `Data` classes whose members mirror the wire format (for example `Types::Invoice#accessKey`).
 
 ## Errors
 

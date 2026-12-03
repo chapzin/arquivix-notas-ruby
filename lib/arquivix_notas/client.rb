@@ -17,7 +17,8 @@ module ArquivixNotas
                 :customers, :cnpj, :service_favorites, :accountant_package,
                 :invoice_package, :schedules, :imports, :fiscal_profiles,
                 :service_tax_profiles, :dps_sequence, :fiscal_portal,
-                :integrations, :integration_connections, :integration_operations
+                :integrations, :integration_connections, :integration_operations,
+                :cte, :service_codes
 
     def initialize(api_key: nil, base_url: nil, prefix: Transport::DEFAULT_PREFIX,
                    timeout: Transport::DEFAULT_TIMEOUT, allow_insecure_http: false)
@@ -59,6 +60,8 @@ module ArquivixNotas
       @integrations = Resources::Integrations.new(@transport)
       @integration_connections = Resources::IntegrationConnections.new(@transport)
       @integration_operations = Resources::IntegrationOperations.new(@transport)
+      @cte = Resources::Cte.new(@transport)
+      @service_codes = Resources::ServiceCodes.new(@transport)
     end
 
     private

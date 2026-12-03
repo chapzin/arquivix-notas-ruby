@@ -97,7 +97,7 @@ RSpec.describe "invoices.calculate and plans" do
   end
 
   it "exposes the twelve subscribable webhook events" do
-    expect(ArquivixNotas::Webhooks::EVENTS.length).to eq(12)
+    expect(ArquivixNotas::Webhooks::EVENTS.length).to eq(50)
     expect(ArquivixNotas::Webhooks::EVENTS).to include("nfse.invoice.fiscal_discrepancy", "nfse.invoice.cancelled", "nfse.invoice.cancellation_rejected", "nfse.invoice.taker_rejected")
     expect(ArquivixNotas::Webhooks::EVENTS).not_to include("webhook.test")
   end

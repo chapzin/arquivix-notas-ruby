@@ -94,6 +94,17 @@ module ArquivixNotas
         )
       end
 
+      # Ask the government which DPS numbers from the next one on are used.
+      def check(company_id)
+        @t.request("POST", "#{path(company_id)}/check")
+      end
+
+      # Confirm the numbering, optionally from +last_number+.
+      def confirm(company_id, last_number: nil)
+        body = last_number.nil? ? {} : { lastNumber: last_number }
+        @t.request("POST", "#{path(company_id)}/confirm", json: body, type: Types::DpsSequence)
+      end
+
       private
 
       def path(company_id)

@@ -47,9 +47,10 @@ module ArquivixNotas
     class ServiceFavorites < Base
       MAPPER = ->(item) { Types::ServiceFavorite.from_wire(item) }
 
-      # All favorites of the company (a plain list, not paginated). Returns an Array.
-      def list(company_id)
-        data, error = @t.request("GET", "/companies/#{Util.enc(company_id)}/service-favorites")
+      # All favorites of the company (a plain list, not paginated). Returns an
+      # Array. +kind+: "service" (default) or "product".
+      def list(company_id, kind: nil)
+        data, error = @t.request("GET", "/companies/#{Util.enc(company_id)}/service-favorites", query: { kind: kind })
         return [nil, error] if error
 
         [Array(data).map { |item| MAPPER.call(item) }, nil]

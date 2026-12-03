@@ -119,6 +119,27 @@ module ArquivixNotas
       end
 
       # Try to issue the invoice of the operation again.
+      # Operations waiting for a decision, newest first.
+      def list_pending(environment: nil, limit: nil)
+        @t.request("GET", "/integrations/operations", query: { environment: environment, limit: limit })
+      end
+
+      # An operation with its sale.
+      def get(id)
+        @t.request("GET", "/integrations/operations/#{Util.enc(id)}")
+      end
+
+      # Drop an operation, with a +reason+ of up to 200 characters.
+      def ignore(id, reason:)
+        @t.request("POST", "/integrations/operations/#{Util.enc(id)}/ignore", json: { reason: reason })
+      end
+
+      # Complete an operation and issue its invoice. +params+: customer,
+      # service, sendEmail.
+      def resolve(id, **params)
+        @t.request("POST", "/integrations/operations/#{Util.enc(id)}/resolve", json: params)
+      end
+
       def retry(id)
         @t.request(
           "POST", "/integrations/operations/#{Util.enc(id)}/retry",

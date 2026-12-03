@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# Ruby SDK for the Arquivix NFS-e API (https://notas.arquivix.com).
+# Ruby SDK for the Arquivix Notas API (https://notas.arquivix.com).
 #
 # A small, stdlib-only client (net/http, uri, json, openssl, base64) exposing
-# the full Arquivix NFS-e surface with result-style ``[data, error]`` returns.
+# the full Arquivix Notas surface with result-style ``[data, error]`` returns.
 module ArquivixNotas
 end
 
@@ -29,5 +29,6 @@ require_relative "arquivix_notas/resources/schedules"
 require_relative "arquivix_notas/resources/imports"
 require_relative "arquivix_notas/resources/fiscal"
 require_relative "arquivix_notas/resources/integrations"
+require_relative "arquivix_notas/resources/cte"
 
 require_relative "arquivix_notas/client"

@@ -14,7 +14,7 @@ module ArquivixNotas
     PurchasePreview = define_data(:units, :unitPriceCents, :totalCents)
 
     # A plan (+GET /credits/plans+). +slug+ is an open string (today: free,
-    # self-hosted, solo, equipe, empresa, escala): read the allowances from the
+    # solo, equipe, empresa, escala): read the allowances from the
     # plan instead of hard-coding the list.
     CreditPlan = define_data(
       :id, :slug, :name, :description, :monthlyCreditAllowance, :dailyLimit,
