@@ -4,7 +4,7 @@ module ArquivixNotas
   module Resources
     # NFS-e Arquivix Notas did not issue, imported read only from the national
     # portal. +invoices.cancel+ or +substitute+ with their id answers
-    # 409 EXTERNAL_INVOICE_READ_ONLY.
+    # 409 ERROR_EXTERNAL_INVOICE_READ_ONLY.
     class ExternalInvoices < Base
       MAPPER = ->(item) { Types::ExternalInvoice.from_wire(item) }
 

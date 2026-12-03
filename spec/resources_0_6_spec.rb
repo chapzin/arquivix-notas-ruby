@@ -33,12 +33,12 @@ RSpec.describe "resources added in SDK 0.6.0" do
     expect(stub).to have_been_requested
   end
 
-  it "reports PAYMENT_REMINDER_DAYS_INVALID" do
+  it "reports ERROR_PAYMENT_REMINDER_DAYS_INVALID" do
     stub_request(:put, "#{BASE_URL}/v1/companies/c_1/payment-reminder")
-      .to_return(status: 422, body: error_body(422, "PAYMENT_REMINDER_DAYS_INVALID"), headers: json_headers)
+      .to_return(status: 422, body: error_body(422, "ERROR_PAYMENT_REMINDER_DAYS_INVALID"), headers: json_headers)
     _data, error = client.companies.set_payment_reminder("c_1", days_after_issue: 40)
     expect(error.status).to eq(422)
-    expect(error.code).to eq("PAYMENT_REMINDER_DAYS_INVALID")
+    expect(error.code).to eq("ERROR_PAYMENT_REMINDER_DAYS_INVALID")
   end
 
   it "lists external invoices typed and refuses to cancel one" do
@@ -52,7 +52,7 @@ RSpec.describe "resources added in SDK 0.6.0" do
       .to_return(status: 200, body: { data: [note], pagination: { limit: 50, hasMore: false, nextCursor: nil } }.to_json,
                  headers: json_headers)
     stub_request(:post, "#{BASE_URL}/v1/invoices/x_1/cancel")
-      .to_return(status: 409, body: error_body(409, "EXTERNAL_INVOICE_READ_ONLY"), headers: json_headers)
+      .to_return(status: 409, body: error_body(409, "ERROR_EXTERNAL_INVOICE_READ_ONLY"), headers: json_headers)
 
     page, error = client.external_invoices.list(direction: "issued")
     expect(error).to be_nil
@@ -61,7 +61,7 @@ RSpec.describe "resources added in SDK 0.6.0" do
 
     _data, cancel_error = client.invoices.cancel("x_1", reason: "erro na emissao")
     expect(cancel_error.status).to eq(409)
-    expect(cancel_error.code).to eq("EXTERNAL_INVOICE_READ_ONLY")
+    expect(cancel_error.code).to eq("ERROR_EXTERNAL_INVOICE_READ_ONLY")
   end
 
   it "types an external line of the overview apart from an invoice" do
@@ -89,13 +89,13 @@ RSpec.describe "resources added in SDK 0.6.0" do
   it "registers a device, updates push preferences and needs a person" do
     stub_request(:post, "#{BASE_URL}/v1/devices")
       .with(body: { token: "fcm-token", platform: "ios" }.to_json)
-      .to_return(status: 403, body: error_body(403, "USER_REQUIRED"), headers: json_headers)
+      .to_return(status: 403, body: error_body(403, "ERROR_USER_REQUIRED"), headers: json_headers)
     pref = stub_request(:put, "#{BASE_URL}/v1/notification-preferences")
            .with(body: { push: { invoiceViewed: false } }.to_json)
            .to_return(status: 200, body: body_of(push: { invoiceViewed: false }), headers: json_headers)
 
     _data, error = client.devices.register(token: "fcm-token", platform: "ios")
-    expect(error.code).to eq("USER_REQUIRED")
+    expect(error.code).to eq("ERROR_USER_REQUIRED")
     data, = client.notification_preferences.update(invoiceViewed: false)
     expect(pref).to have_been_requested
     expect(data["push"]["invoiceViewed"]).to be(false)

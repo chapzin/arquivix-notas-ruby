@@ -64,8 +64,8 @@ module ArquivixNotas
       # gets at most 2 e-mails with the Pix QR Code, the copia e cola and the
       # link of the note, while it is authorized and not marked paid and the
       # company has a Pix key. +days_after_issue+ is 1 to 30
-      # (422 PAYMENT_REMINDER_DAYS_INVALID); +reply_to: nil+ sends the replies
-      # to the account owner (422 PAYMENT_REMINDER_REPLY_TO_INVALID).
+      # (422 ERROR_PAYMENT_REMINDER_DAYS_INVALID); +reply_to: nil+ sends the replies
+      # to the account owner (422 ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID).
       def set_payment_reminder(id, enabled: nil, days_after_issue: nil, reply_to: :unset)
         body = {}
         body[:enabled] = enabled unless enabled.nil?
