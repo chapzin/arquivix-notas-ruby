@@ -30,6 +30,7 @@ warn "#{error.code} (HTTP #{error.status}, request #{error.request_id})" if erro
 resumo, error = client.companies.revenue_summary(empresa_id, year: 2026)
 # resumo["faturado_ano"], resumo["limite_vigente"], resumo["percentual_usado"],
 # resumo["faixa"], resumo["por_mes"] (12 meses)
+# resumo["excesso"] ("ate_20", "acima_20" ou nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI acima do limite; os três nulos fora do MEI)
 ```
 
 Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.

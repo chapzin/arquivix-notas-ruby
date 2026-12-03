@@ -128,6 +128,7 @@ client.schedules.cancel(schedule.id)       # final
 summary, error = client.companies.revenue_summary(company_id, year: 2026)
 # summary["faturado_ano"], summary["limite_vigente"], summary["percentual_usado"],
 # summary["faixa"] ("ok", "atencao", "passou" or nil), summary["por_mes"] (12 months)
+# summary["excesso"] ("ate_20", "acima_20" or nil), summary["excesso_efeito"], summary["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
 Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract.

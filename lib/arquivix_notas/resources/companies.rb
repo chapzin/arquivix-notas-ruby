@@ -43,6 +43,9 @@ module ArquivixNotas
       # Nacional), month by month, with top customers and services. Without
       # +year+, the current year. Returns a Hash with the snake_case fields of
       # the contract (faturado_ano, limite_vigente, percentual_usado, faixa, ...).
+      # For a MEI above the limit, excesso ("ate_20" or "acima_20"),
+      # excesso_efeito and aviso_ano_anterior (Portuguese text); all three are
+      # nil outside the MEI.
       def revenue_summary(id, year: nil)
         @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year })
       end

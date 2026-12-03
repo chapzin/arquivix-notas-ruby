@@ -59,4 +59,34 @@ RSpec.describe "resources added in SDK 0.5.0" do
   it "lists the nfse.invoice.viewed event" do
     expect(ArquivixNotas::Webhooks::EVENTS).to include("nfse.invoice.viewed")
   end
+
+  def revenue_summary(overrides = {})
+    { company_id: "c_1", year: 2026, regime: "MEI", faturado_ano: 64_800, por_mes: [5400] * 12,
+      limite_vigente: 81_000, limite_regra: "MEI: R$ 81.000,00", percentual_usado: 80, projecao_ano: 64_800,
+      faixa: "atencao", excesso: nil, excesso_efeito: nil, aviso_ano_anterior: nil,
+      top_clientes: [], top_servicos: [] }.merge(overrides)
+  end
+
+  it "returns the excess of a MEI above the limit" do
+    efeito = "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III)."
+    aviso = "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026."
+    body = revenue_summary(faturado_ano: 102_000, percentual_usado: 125.93, faixa: "passou",
+                           excesso: "acima_20", excesso_efeito: efeito, aviso_ano_anterior: aviso)
+    stub_request(:get, "#{BASE_URL}/v1/companies/c_1/revenue-summary?year=2026")
+      .to_return(status: 200, body: body_of(body), headers: json_headers)
+    data, error = client.companies.revenue_summary("c_1", year: 2026)
+    expect(error).to be_nil
+    expect(data["excesso"]).to eq("acima_20")
+    expect(data["excesso_efeito"]).to eq(efeito)
+    expect(data["aviso_ano_anterior"]).to eq(aviso)
+  end
+
+  it "returns no excess outside the MEI" do
+    body = revenue_summary(regime: "Simples Nacional", limite_vigente: 4_800_000, percentual_usado: 1.35, faixa: "ok")
+    stub_request(:get, "#{BASE_URL}/v1/companies/c_1/revenue-summary")
+      .to_return(status: 200, body: body_of(body), headers: json_headers)
+    data, = client.companies.revenue_summary("c_1")
+    expect(data["regime"]).to eq("Simples Nacional")
+    expect(data.values_at("excesso", "excesso_efeito", "aviso_ano_anterior")).to eq([nil, nil, nil])
+  end
 end

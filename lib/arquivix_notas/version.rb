@@ -5,5 +5,5 @@ module ArquivixNotas
 
   # Version of the public API contract (docs/openapi/openapi.json) this release
   # was written against.
-  API_CONTRACT_VERSION = "0.4.0"
+  API_CONTRACT_VERSION = "0.5.0"
 end
