@@ -185,6 +185,22 @@ module ArquivixNotas
         @t.request("POST", "/invoices/#{Util.enc(id)}/corrections", json: { correction: correction })
       end
 
+      # Static Pix of the net amount of an authorized note ("invoiceId",
+      # "copiaECola", "amount"); no automatic reconciliation.
+      def pix(id)
+        @t.request("GET", "/invoices/#{Util.enc(id)}/pix")
+      end
+
+      # Marks the note paid by hand ("paidAt"); nothing is reconciled.
+      def mark_paid(id)
+        @t.request("POST", "/invoices/#{Util.enc(id)}/paid", type: Types::Invoice)
+      end
+
+      # Undoes #mark_paid ("paidAt" back to nil).
+      def unmark_paid(id)
+        @t.request("DELETE", "/invoices/#{Util.enc(id)}/paid", type: Types::Invoice)
+      end
+
       # Give up on a rejected NF-e or NFC-e.
       def discard(id)
         @t.request("POST", "/invoices/#{Util.enc(id)}/discard")

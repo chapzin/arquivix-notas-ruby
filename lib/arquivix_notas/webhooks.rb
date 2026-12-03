@@ -60,6 +60,7 @@ module ArquivixNotas
       cte.document.cancelled
       cte.document.cancellation_rejected
       cte.document.corrected
+      nfse.invoice.viewed
     ].freeze
 
     module_function

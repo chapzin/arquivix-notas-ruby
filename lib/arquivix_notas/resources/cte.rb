@@ -76,14 +76,23 @@ module ArquivixNotas
     end
 
     # Suggestion of national service codes (cTribNac) for a description.
-    #
-    # Preview: GET /service-codes/suggest is not in the published contract
-    # yet; until it is, the API may answer 404.
     class ServiceCodes < Base
       # Up to 5 candidates for +q+ (1 to 200 characters). Returns a Hash with
       # "candidatos" and "aviso_mei".
       def suggest(q, company_id: nil)
         @t.request("GET", "/service-codes/suggest", query: { q: q, company_id: company_id })
+      end
+    end
+
+    # E-mail preferences of the account (today, the monthly DAS-MEI reminder).
+    class EmailPreferences < Base
+      # Returns a Hash with "dasMeiReminder".
+      def get
+        @t.request("GET", "/email-preferences")
+      end
+
+      def update(das_mei_reminder:)
+        @t.request("PUT", "/email-preferences", json: { dasMeiReminder: das_mei_reminder })
       end
     end
   end

@@ -18,7 +18,10 @@ module ArquivixNotas
       :cancellationReason, :cancellationDescription, :cancelledAt,
       :cancellationRequestedAt,
       # Set on a substitute invoice / by the national portal.
-      :substitutesInvoiceId, :substitutionDescription, :portalFlag
+      :substitutesInvoiceId, :substitutionDescription, :portalFlag,
+      # Customer opened the public link / issuer marked it paid by hand (no
+      # automatic Pix reconciliation) / last error in plain Portuguese.
+      :viewedAt, :paidAt, :explainedError
     )
 
     # The ten invoice statuses of the contract. Treat +status+ as an open string

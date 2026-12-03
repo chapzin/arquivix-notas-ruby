@@ -6,6 +6,21 @@
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.5.0 (2026-12-03)
+
+Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` is still 0.4.0).
+
+### Added
+
+- Pix, static by the company key, with no automatic reconciliation (a note is marked paid by hand): `companies.get_pix_key|set_pix_key|delete_pix_key` (`/companies/{id}/pix-key`), `invoices.pix|mark_paid|unmark_paid` (`GET /invoices/{id}/pix`, `POST` and `DELETE /invoices/{id}/paid`).
+- E-mail preferences (`GET`/`PUT /email-preferences`, `dasMeiReminder`): `client.email_preferences.get|update`.
+- Invoice fields: `Types::Invoice#viewedAt|paidAt|explainedError`.
+- Webhook event `nfse.invoice.viewed`.
+
+### Changed
+
+- `service_codes.suggest` is part of the contract now; it is no longer a preview.
+
 ## 0.4.0 (2026-12-03)
 
 Follows the public API contract 0.4.0 (`spec/openapi.json`, 129 operations, 50 webhook events).

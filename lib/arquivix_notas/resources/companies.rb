@@ -47,6 +47,26 @@ module ArquivixNotas
         @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year })
       end
 
+      # Pix key of the company, or nil when it has none. The Pix is static (key
+      # plus amount): there is no automatic reconciliation.
+      def get_pix_key(id)
+        @t.request("GET", "/companies/#{Util.enc(id)}/pix-key")
+      end
+
+      # Saves the key printed on the notes. +type+ is cpf, cnpj, email, phone
+      # or random; a key that is not the CNPJ of the company needs
+      # +declared_by_owner: true+.
+      def set_pix_key(id, type:, key:, declared_by_owner: nil)
+        body = { type: type, key: key }
+        body[:declaredByOwner] = declared_by_owner unless declared_by_owner.nil?
+        @t.request("PUT", "/companies/#{Util.enc(id)}/pix-key", json: body)
+      end
+
+      # Removes the Pix key; the notes stop carrying the Pix code.
+      def delete_pix_key(id)
+        @t.request("DELETE", "/companies/#{Util.enc(id)}/pix-key")
+      end
+
       # NF-e and NFC-e settings of the company. +check: "sefaz"+ asks the SEFAZ
       # for the state registration.
       def get_nfe_settings(id, check: nil)

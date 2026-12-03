@@ -8,9 +8,9 @@ Ruby SDK for the [Arquivix](https://notas.arquivix.com) Notas API. Register comp
 - **Webhook signature check** in constant time.
 - **No runtime dependencies**: it uses `net/http`, `uri`, `json` and `openssl` from the standard library. Library only, no CLI.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.4.0, 129 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.4.0, 138 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
 
 ## Installation
 
@@ -144,13 +144,29 @@ gaps, _ = client.invoices.number_gaps(type: "nfe", companyId: company_id)
 ready, _ = client.cte.readiness(company_id)
 ```
 
-### Suggest a service code (preview)
+### Suggest a service code
 
-`service_codes.suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`service_codes.suggest` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```ruby
 data, _ = client.service_codes.suggest("criação de sites", company_id: company_id)
 # data["candidatos"][0]["cTribNac"], ["descricao"], ["confianca"]; data["aviso_mei"] for a MEI company
+```
+
+### Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```ruby
+key, error = client.companies.set_pix_key(company_id, type: "cnpj", key: "12345678000195")
+pix, error = client.invoices.pix(invoice_id) # pix["copiaECola"], pix["amount"]
+client.invoices.mark_paid(invoice_id) # paidAt; unmark_paid undoes it
+```
+
+### E-mail preferences
+
+```ruby
+client.email_preferences.update(das_mei_reminder: false)
 ```
 
 ### Look up a CNPJ, saved customers and favorite services
@@ -303,9 +319,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Namespace | Methods |
 | --- | --- |
-| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings` |
+| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
 | `client.certificates` | `upload`, `list`, `remove`, `procurador` |
-| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml` |
+| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
 | `client.cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
 | `client.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `runs`, `iterate_runs` |
 | `client.imports` | `start`, `list`, `get`, `emit`, `rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |
@@ -326,7 +342,8 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.billing` | `plan`, `usage` |
 | `client.plans` | `list`, `get` (public prices, no API key; `cycle: "annual"` for the discounted price), `quote` (outside the contract) |
 | `client.health` | `live`, `ready` |
-| `client.service_codes` | `suggest` (preview, outside the contract for now) |
+| `client.service_codes` | `suggest` |
+| `client.email_preferences` | `get`, `update` |
 
 Every operationId of the contract maps to one of these methods: the table is in `spec/support_operations.rb` and `spec/contract/operations_spec.rb` fails when `spec/openapi.json` gains an operation the SDK does not implement.
 
