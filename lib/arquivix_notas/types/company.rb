@@ -3,7 +3,8 @@
 module ArquivixNotas
   module Types
     # Adhesion of the company's municipality to the national NFS-e system.
-    # +status+: not_checked, active, inactive, unknown or not_found.
+    # +status+: not_checked, active, inactive, no_national_issuer, unknown or
+    # not_found; a status added later arrives as it came.
     MunicipalityAgreement = define_data(:status, :agreementType, :checkedAt)
 
     # Numbering of the DPS (+GET/PUT /companies/{id}/dps-sequence+).

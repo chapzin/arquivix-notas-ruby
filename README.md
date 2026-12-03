@@ -10,7 +10,7 @@ Ruby SDK for the [Arquivix](https://notas.arquivix.com) Notas API. Register comp
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.4.0, 138 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.6.0, 146 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
 
 ## Installation
 

@@ -318,6 +318,16 @@ RSpec.describe "resources added in API contract 0.3.0" do
       expect(company.municipalityAgreement.status).to eq("active")
     end
 
+    it "company keeps the agreement status no_national_issuer and any status it does not know yet" do
+      %w[no_national_issuer status_from_the_future].each do |status|
+        stub_request(:get, "#{BASE_URL}/v1/companies/c_1")
+          .to_return(status: 200, body: body_of({ id: "c_1", municipalityAgreement: { status: status, agreementType: nil, checkedAt: "2026-12-03" } }), headers: json_headers)
+        company, error = client.companies.get("c_1")
+        expect(error).to be_nil
+        expect(company.municipalityAgreement.status).to eq(status)
+      end
+    end
+
     it "fiscal portal status" do
       stub_request(:get, "#{BASE_URL}/v1/fiscal-portal/status").to_return(status: 200, body: body_of({ available: false, environment: "test", retryAt: "2026-11-24T12:00:00Z" }), headers: json_headers)
       status, = client.fiscal_portal.status
