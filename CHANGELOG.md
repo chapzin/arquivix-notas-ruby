@@ -15,7 +15,8 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 - Payment reminder: `companies.get_payment_reminder` / `set_payment_reminder` (`/companies/{id}/payment-reminder`). Errors `ERROR_PAYMENT_REMINDER_DAYS_INVALID` and `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.
 - NFS-e issued elsewhere, read only: `external_invoices.list` / `iterate` / `get` (`/external-invoices`), typed `Types::ExternalInvoice`. Cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 - `invoices.overview(source:)` (`arquivix`, `all`, `external`); `Types::InvoiceOverview#source`, and an external line of `recentInvoices` comes as `Types::OverviewExternalItem`.
-- `companies.revenue_summary(origem:)` (`todas`, `arquivix`, `externa`); the answer brings `origem` and `faturado_por_origem`.
+- `companies.revenue_summary(origem:)` (`todas`, `arquivix`, `externa`); the answer brings `origem`, `faturado_por_origem` and `limite_base` (`"producao"`: the limit fields count only production notes).
+- `explainedError` of an invoice brings `tela` (the panel screen where the field is fixed) and `onde_corrigir`; `acao` may be `falar_com_suporte`.
 - Push: `devices.register` / `delete` (`/devices`) and `notification_preferences.get` / `update` (`/notification-preferences`). A signed-in person only: an API key answers `403 ERROR_USER_REQUIRED`.
 
 ## 0.5.0 (2026-12-03)

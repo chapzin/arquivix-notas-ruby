@@ -131,7 +131,7 @@ summary, error = client.companies.revenue_summary(company_id, year: 2026)
 # summary["excesso"] ("ate_20", "acima_20" or nil), summary["excesso_efeito"], summary["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
-Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem:` (`"todas"`, `"arquivix"` or `"externa"`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins.
+Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem:` (`"todas"`, `"arquivix"` or `"externa"`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins. `limite_base` (`"producao"`) says the limit fields count only production notes: in the test environment they come from the production company with the same CNPJ.
 
 ```ruby
 external, = client.companies.revenue_summary(company_id, year: 2026, origem: "externa")

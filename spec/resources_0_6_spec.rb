@@ -80,10 +80,26 @@ RSpec.describe "resources added in SDK 0.6.0" do
 
   it "reads the revenue of each origin" do
     stub_request(:get, "#{BASE_URL}/v1/companies/c_1/revenue-summary?origem=externa&year=2026")
-      .to_return(status: 200, body: body_of(origem: "externa", faturado_por_origem: { arquivix: 1200, externa: 300 }),
+      .to_return(status: 200, body: body_of(origem: "externa", faturado_por_origem: { arquivix: 1200, externa: 300 },
+                                            limite_base: "producao"),
                  headers: json_headers)
     data, = client.companies.revenue_summary("c_1", year: 2026, origem: "externa")
     expect(data["faturado_por_origem"]).to eq("arquivix" => 1200, "externa" => 300)
+    expect(data["limite_base"]).to eq("producao")
+  end
+
+  it "explains a rejection with the screen where it is fixed" do
+    explained = { codigo: "E0014", mensagem_leiga: "Número já usado", campo: "numeracao",
+                  tela: "empresa.numeracao", onde_corrigir: "Empresa > Numeração", acao: "falar_com_suporte",
+                  reconhecido: true, mensagem_original: nil }
+    stub_request(:get, "#{BASE_URL}/v1/invoices/i_1")
+      .to_return(status: 200, body: body_of(id: "i_1", status: "rejected", explainedError: explained),
+                 headers: json_headers)
+    invoice, error = client.invoices.get("i_1")
+    expect(error).to be_nil
+    expect(invoice.explainedError["tela"]).to eq("empresa.numeracao")
+    expect(invoice.explainedError["onde_corrigir"]).to eq("Empresa > Numeração")
+    expect(invoice.explainedError["acao"]).to eq("falar_com_suporte")
   end
 
   it "registers a device, updates push preferences and needs a person" do

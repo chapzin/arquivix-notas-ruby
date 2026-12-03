@@ -33,7 +33,7 @@ resumo, error = client.companies.revenue_summary(empresa_id, year: 2026)
 # resumo["excesso"] ("ate_20", "acima_20" ou nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI acima do limite; os três nulos fora do MEI)
 ```
 
-Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite. As NFS-e que a empresa emitiu fora do Arquivix Notas, importadas do portal nacional, também contam: `origem:` (`"todas"`, `"arquivix"` ou `"externa"`) filtra `faturado_ano`, `por_mes` e os tops; `faturado_por_origem` traz sempre os dois totais, e os campos do limite somam sempre as duas origens.
+Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite. As NFS-e que a empresa emitiu fora do Arquivix Notas, importadas do portal nacional, também contam: `origem:` (`"todas"`, `"arquivix"` ou `"externa"`) filtra `faturado_ano`, `por_mes` e os tops; `faturado_por_origem` traz sempre os dois totais, e os campos do limite somam sempre as duas origens. `limite_base` (`"producao"`) avisa que os campos do limite contam só notas de produção: no ambiente de teste eles vêm da empresa de produção com o mesmo CNPJ.
 
 ```ruby
 externas, = client.companies.revenue_summary(empresa_id, year: 2026, origem: "externa")
