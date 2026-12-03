@@ -13805,7 +13805,7 @@
       "ApiError": {
         "properties": {
           "code": {
-            "description": "Stable machine-readable code: branch on it, not on `message`. Codes start with `ERROR_` and the list can grow, so treat an unknown code as its HTTP status. A few feature codes have no prefix (`CNPJ_INVALID`, `CHECKOUT_INVALID`, `PACKAGE_TOO_LARGE`, ...); they are described on the operation.",
+            "description": "Stable machine-readable code: branch on it, not on `message`. Codes start with `ERROR_` and the list can grow, so treat an unknown code as its HTTP status. Feature codes carry the prefix too (`ERROR_CNPJ_INVALID`, `ERROR_CHECKOUT_INVALID`, `ERROR_PACKAGE_TOO_LARGE`, ...), and so does each `details[].code`; they are described on the operation.",
             "example": "ERROR_VALIDATION",
             "type": "string",
             "x-known-values": [
