@@ -37,7 +37,7 @@ module ArquivixNotas
     # CNPJ registry lookup.
     class Cnpj < Base
       # Registration data of a CNPJ (digits or formatted). Errors such as
-      # +CNPJ_INVALID+ and +CNPJ_LOOKUP_UNAVAILABLE+ come back as the error.
+      # +ERROR_CNPJ_INVALID+ and +ERROR_CNPJ_LOOKUP_UNAVAILABLE+ come back as the error.
       def lookup(cnpj)
         @t.request("GET", "/cnpj/#{Util.enc(cnpj)}", type: Types::CnpjProfile)
       end

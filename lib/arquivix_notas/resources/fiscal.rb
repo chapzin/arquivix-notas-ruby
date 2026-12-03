@@ -86,7 +86,7 @@ module ArquivixNotas
       end
 
       # Continue the numbering from the last note issued in another system.
-      # +last_number+ below the current one answers +DPS_NUMBER_BELOW_CURRENT+.
+      # +last_number+ below the current one answers +ERROR_DPS_NUMBER_BELOW_CURRENT+.
       def set(company_id, last_number:)
         @t.request(
           "PUT", path(company_id),

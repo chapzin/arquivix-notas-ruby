@@ -4,7 +4,7 @@ module ArquivixNotas
   module Resources
     # Billing — plan, usage.
     class Billing < Base
-      # Plan, subscription and usage (snake_case). 404 +NO_PLAN_ASSIGNED+ when
+      # Plan, subscription and usage (snake_case). 404 +ERROR_NO_PLAN_ASSIGNED+ when
       # the workspace has no plan. +subscription+ has +stripe_portal_available+,
       # +stripe_subscription+ and +pix_subscription+; +usage+ has +avulso_balance+.
       def plan
