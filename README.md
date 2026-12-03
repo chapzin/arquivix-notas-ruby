@@ -131,7 +131,12 @@ summary, error = client.companies.revenue_summary(company_id, year: 2026)
 # summary["excesso"] ("ate_20", "acima_20" or nil), summary["excesso_efeito"], summary["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
-Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract.
+Authorized NFS-e of the year by competence date. Without `year`, the current year. The result is a Hash with the snake_case fields of the contract. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem:` (`"todas"`, `"arquivix"` or `"externa"`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins.
+
+```ruby
+external, = client.companies.revenue_summary(company_id, year: 2026, origem: "externa")
+# external["faturado_por_origem"]["arquivix"], external["faturado_por_origem"]["externa"]
+```
 
 ### NF-e, NFC-e and CT-e (homologação)
 
@@ -168,6 +173,35 @@ client.invoices.mark_paid(invoice_id) # paidAt; unmark_paid undoes it
 
 ```ruby
 client.email_preferences.update(das_mei_reminder: false)
+```
+
+### Payment reminder
+
+Off by default. When on, the customer of each NFS-e issued from then on gets at most 2 e-mails with the Pix QR Code, the copia e cola and the link of the note, `days_after_issue` days after the issue (1 to 30, default 3), while the note is authorized and not marked paid and the company has a Pix key. The customer can stop them from the link in the e-mail. `reply_to: nil` sends the replies to the account owner.
+
+```ruby
+reminder, error = client.companies.set_payment_reminder(company_id, enabled: true, days_after_issue: 3)
+# reminder["maxReminders"] == 2; errors PAYMENT_REMINDER_DAYS_INVALID, PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+### NFS-e issued elsewhere (read only)
+
+NFS-e the company issued outside Arquivix Notas (`direction: "issued"`) or received as taker (`"received"`), imported from the national portal. They cannot be cancelled or replaced here: `invoices.cancel` or `substitute` with their id answers `409 EXTERNAL_INVOICE_READ_ONLY`. `invoices.overview(source: "all")` also shows them, as `Types::OverviewExternalItem` lines.
+
+```ruby
+client.external_invoices.iterate(company_id: company_id, direction: "issued", year: 2026) do |note|
+  puts "#{note.nfseNumber} #{note.amount}" # Types::ExternalInvoice
+end
+```
+
+### Push notices (apps)
+
+`devices` and `notification_preferences` belong to a signed-in person (session or OAuth token of the app): called with an API key they answer `403 USER_REQUIRED`.
+
+```ruby
+device, = client.devices.register(token: fcm_token, platform: "android") # the token is never answered back
+client.notification_preferences.update(invoiceViewed: false)
+client.devices.delete(device["id"])
 ```
 
 ### Look up a CNPJ, saved customers and favorite services
@@ -320,7 +354,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Namespace | Methods |
 | --- | --- |
-| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
+| `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key`, `get_payment_reminder`, `set_payment_reminder` |
 | `client.certificates` | `upload`, `list`, `remove`, `procurador` |
 | `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
 | `client.cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
@@ -345,6 +379,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.health` | `live`, `ready` |
 | `client.service_codes` | `suggest` |
 | `client.email_preferences` | `get`, `update` |
+| `client.external_invoices` | `list`, `iterate`, `get` |
+| `client.devices` | `register`, `delete` |
+| `client.notification_preferences` | `get`, `update` |
 
 Every operationId of the contract maps to one of these methods: the table is in `spec/support_operations.rb` and `spec/contract/operations_spec.rb` fails when `spec/openapi.json` gains an operation the SDK does not implement.
 

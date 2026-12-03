@@ -70,11 +70,43 @@ module ArquivixNotas
 
     # Invoice counters of +GET /invoices/overview+. +counts+ and +dailyActivity+
     # stay raw wire hashes; +recentInvoices+ are typed.
+    # +source+ is the one asked (+arquivix+, +all+ or +external+). An NFS-e
+    # issued outside Arquivix Notas comes in +recentInvoices+ as an
+    # +OverviewExternalItem+ (read only short line, +source: "external"+).
     InvoiceOverview = define_data(
-      :period, :from, :to, :timezone, :counts, :dailyActivity, :recentInvoices
+      :period, :source, :from, :to, :timezone, :counts, :dailyActivity, :recentInvoices
     ) do
-      nested recentInvoices: Invoice
+      def self.from_wire(hash)
+        return nil if hash.nil?
+
+        src = hash.transform_keys(&:to_sym)
+        recent = (src[:recentInvoices] || []).map do |item|
+          next item unless item.is_a?(Hash)
+
+          item["source"] == "external" ? OverviewExternalItem.from_wire(item) : Invoice.from_wire(item)
+        end
+        new(**members.to_h { |m| [m, src[m]] }, recentInvoices: recent)
+      end
     end
+
+    # An NFS-e issued outside Arquivix Notas, imported read only from the
+    # national portal, as listed in +GET /invoices/overview+ with
+    # +source=all+ or +external+. +amount+ is a decimal text.
+    OverviewExternalItem = define_data(
+      :id, :type, :source, :readOnly, :companyId, :environment, :status, :number,
+      :accessKey, :amount, :recipientName, :authorizedAt, :createdAt
+    )
+
+    # An NFS-e Arquivix Notas did not issue, imported read only from the
+    # national portal: +direction+ is "issued" (the company is the provider)
+    # or "received" (the company is the taker; +notice+ says it does not count
+    # in the revenue). It cannot be cancelled nor replaced here.
+    ExternalInvoice = define_data(
+      :id, :type, :source, :readOnly, :notice, :companyId, :environment, :direction,
+      :status, :accessKey, :nfseNumber, :issuedAt, :competenceDate, :amount,
+      :providerTaxId, :providerName, :takerTaxId, :takerName, :serviceCode,
+      :serviceDescription, :cancelledAt, :importedAt
+    )
 
     # Result of +invoices.review+: +results+ is a list of raw hashes
     # (+id+, +outcome+ and, when skipped, +reason+).

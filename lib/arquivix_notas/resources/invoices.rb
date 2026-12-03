@@ -83,8 +83,10 @@ module ArquivixNotas
 
       # Counters and recent invoices of the tenant and environment. +period+
       # is "7d" (default) or "30d".
-      def overview(period: nil)
-        @t.request("GET", "/invoices/overview", query: { period: period }, type: Types::InvoiceOverview)
+      # +source+: "arquivix" (default), "all" (also the NFS-e the company
+      # issued elsewhere, imported from the national portal) or "external".
+      def overview(period: nil, source: nil)
+        @t.request("GET", "/invoices/overview", query: { period: period, source: source }, type: Types::InvoiceOverview)
       end
 
       # Replace an authorized invoice with a corrected one. Only +description+

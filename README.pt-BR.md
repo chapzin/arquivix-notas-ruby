@@ -33,7 +33,12 @@ resumo, error = client.companies.revenue_summary(empresa_id, year: 2026)
 # resumo["excesso"] ("ate_20", "acima_20" ou nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI acima do limite; os três nulos fora do MEI)
 ```
 
-Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.
+Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite. As NFS-e que a empresa emitiu fora do Arquivix Notas, importadas do portal nacional, também contam: `origem:` (`"todas"`, `"arquivix"` ou `"externa"`) filtra `faturado_ano`, `por_mes` e os tops; `faturado_por_origem` traz sempre os dois totais, e os campos do limite somam sempre as duas origens.
+
+```ruby
+externas, = client.companies.revenue_summary(empresa_id, year: 2026, origem: "externa")
+# externas["faturado_por_origem"]["arquivix"], externas["faturado_por_origem"]["externa"]
+```
 
 ## NF-e, NFC-e e CT-e (homologação)
 
@@ -69,4 +74,33 @@ client.invoices.mark_paid(nota_id) # paidAt; unmark_paid undoes it
 
 ```ruby
 client.email_preferences.update(das_mei_reminder: false)
+```
+
+## Lembrete de cobrança
+
+Desligado por padrão. Ligado, o tomador de cada NFS-e emitida dali em diante recebe no máximo 2 e-mails com o QR Code do Pix, o copia e cola e o link da nota, `days_after_issue` dias depois da emissão (1 a 30, padrão 3), enquanto a nota estiver autorizada e não marcada como paga e a empresa tiver chave Pix. O tomador pode parar pelo link do e-mail. `reply_to: nil` manda as respostas para o dono da conta.
+
+```ruby
+lembrete, error = client.companies.set_payment_reminder(empresa_id, enabled: true, days_after_issue: 3)
+# lembrete["maxReminders"] == 2; erros PAYMENT_REMINDER_DAYS_INVALID, PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+## NFS-e emitidas fora (somente leitura)
+
+NFS-e que a empresa emitiu fora do Arquivix Notas (`direction: "issued"`) ou recebeu como tomadora (`"received"`), importadas do portal nacional. Não se cancelam nem se substituem aqui: `invoices.cancel` ou `substitute` com o id delas responde `409 EXTERNAL_INVOICE_READ_ONLY`. `invoices.overview(source: "all")` também as mostra, como linhas `Types::OverviewExternalItem`.
+
+```ruby
+client.external_invoices.iterate(company_id: empresa_id, direction: "issued", year: 2026) do |nota|
+  puts "#{nota.nfseNumber} #{nota.amount}" # Types::ExternalInvoice
+end
+```
+
+## Notificações push (apps)
+
+`devices` e `notification_preferences` pertencem a uma pessoa logada (sessão ou token OAuth do app): chamados com chave de API, respondem `403 USER_REQUIRED`.
+
+```ruby
+aparelho, = client.devices.register(token: token_fcm, platform: "android") # o token nunca volta na resposta
+client.notification_preferences.update(invoiceViewed: false)
+client.devices.delete(aparelho["id"])
 ```

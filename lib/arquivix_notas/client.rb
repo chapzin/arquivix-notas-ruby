@@ -18,7 +18,8 @@ module ArquivixNotas
                 :invoice_package, :schedules, :imports, :fiscal_profiles,
                 :service_tax_profiles, :dps_sequence, :fiscal_portal,
                 :integrations, :integration_connections, :integration_operations,
-                :cte, :service_codes, :email_preferences
+                :cte, :service_codes, :email_preferences,
+                :external_invoices, :devices, :notification_preferences
 
     def initialize(api_key: nil, base_url: nil, prefix: Transport::DEFAULT_PREFIX,
                    timeout: Transport::DEFAULT_TIMEOUT, allow_insecure_http: false)
@@ -63,6 +64,9 @@ module ArquivixNotas
       @cte = Resources::Cte.new(@transport)
       @service_codes = Resources::ServiceCodes.new(@transport)
       @email_preferences = Resources::EmailPreferences.new(@transport)
+      @external_invoices = Resources::ExternalInvoices.new(@transport)
+      @devices = Resources::Devices.new(@transport)
+      @notification_preferences = Resources::NotificationPreferences.new(@transport)
     end
 
     private

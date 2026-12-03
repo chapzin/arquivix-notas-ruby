@@ -30,5 +30,7 @@ require_relative "arquivix_notas/resources/imports"
 require_relative "arquivix_notas/resources/fiscal"
 require_relative "arquivix_notas/resources/integrations"
 require_relative "arquivix_notas/resources/cte"
+require_relative "arquivix_notas/resources/external_invoices"
+require_relative "arquivix_notas/resources/push"
 
 require_relative "arquivix_notas/client"

@@ -45,9 +45,33 @@ module ArquivixNotas
       # the contract (faturado_ano, limite_vigente, percentual_usado, faixa, ...).
       # For a MEI above the limit, excesso ("ate_20" or "acima_20"),
       # excesso_efeito and aviso_ano_anterior (Portuguese text); all three are
-      # nil outside the MEI.
-      def revenue_summary(id, year: nil)
-        @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year })
+      # nil outside the MEI. +origem+ is "todas" (default), "arquivix" (NFS-e
+      # issued here) or "externa" (issued elsewhere, imported from the national
+      # portal): it filters faturado_ano, por_mes and the tops; the limit fields
+      # always add both origins, and faturado_por_origem brings both totals.
+      def revenue_summary(id, year: nil, origem: nil)
+        @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year, origem: origem })
+      end
+
+      # Payment reminder of the customers by e-mail. Returns a Hash with
+      # "enabled", "daysAfterIssue", "maxReminders" (2), "replyTo", "enabledAt"
+      # and "updatedAt".
+      def get_payment_reminder(id)
+        @t.request("GET", "/companies/#{Util.enc(id)}/payment-reminder")
+      end
+
+      # Off by default. When on, the customer of each NFS-e issued from then on
+      # gets at most 2 e-mails with the Pix QR Code, the copia e cola and the
+      # link of the note, while it is authorized and not marked paid and the
+      # company has a Pix key. +days_after_issue+ is 1 to 30
+      # (422 PAYMENT_REMINDER_DAYS_INVALID); +reply_to: nil+ sends the replies
+      # to the account owner (422 PAYMENT_REMINDER_REPLY_TO_INVALID).
+      def set_payment_reminder(id, enabled: nil, days_after_issue: nil, reply_to: :unset)
+        body = {}
+        body[:enabled] = enabled unless enabled.nil?
+        body[:daysAfterIssue] = days_after_issue unless days_after_issue.nil?
+        body[:replyTo] = reply_to unless reply_to == :unset
+        @t.request("PUT", "/companies/#{Util.enc(id)}/payment-reminder", json: body)
       end
 
       # Pix key of the company, or nil when it has none. The Pix is static (key
