@@ -18,6 +18,7 @@ module ArquivixNotas
                 :invoice_package, :schedules, :imports, :fiscal_profiles,
                 :service_tax_profiles, :dps_sequence, :fiscal_portal,
                 :integrations, :integration_connections, :integration_operations,
+                :integration_payments,
                 :cte, :service_codes, :email_preferences,
                 :external_invoices, :devices, :notification_preferences
 
@@ -61,6 +62,7 @@ module ArquivixNotas
       @integrations = Resources::Integrations.new(@transport)
       @integration_connections = Resources::IntegrationConnections.new(@transport)
       @integration_operations = Resources::IntegrationOperations.new(@transport)
+      @integration_payments = Resources::IntegrationPayments.new(@transport)
       @cte = Resources::Cte.new(@transport)
       @service_codes = Resources::ServiceCodes.new(@transport)
       @email_preferences = Resources::EmailPreferences.new(@transport)

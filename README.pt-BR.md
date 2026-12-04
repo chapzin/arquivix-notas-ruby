@@ -4,7 +4,7 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
@@ -102,6 +102,20 @@ NFS-e que a empresa emitiu fora do Arquivix Notas (`direction: "issued"`) ou rec
 client.external_invoices.iterate(company_id: empresa_id, direction: "issued", year: 2026) do |nota|
   puts "#{nota.nfseNumber} #{nota.amount}" # Types::ExternalInvoice
 end
+```
+
+## Pagamento marca a nota como paga
+
+A conexão com a plataforma de pagamento escolhe o que a venda paga faz com `issueOnPayment`: `false` (padrão de conexão nova) marca como paga a NFS-e autorizada que já existe, achada pela referência que a plataforma manda ou pelo CPF/CNPJ do cliente e o valor, e nunca emite; `true` emite uma nota por venda paga. Emitir pelo pagamento funciona por enquanto só em Teste; em Produção vem em breve (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). Reembolso ou contestação desfaz a marcação. `credentialHints` mostra os 4 últimos caracteres de cada segredo informado; o segredo nunca volta inteiro. Pagamentos que não marcaram nota (`paymentMatch` `ambiguous`, com `candidates`, ou `unmatched`) esperam você dizer de qual nota são:
+
+```ruby
+conexao, error = client.integration_connections.update(conexao_id, issue_on_payment: false)
+# conexao.credentialHints; create também aceita issueOnPayment
+sem_nota, error = client.integration_payments.list_unmatched(environment: "test")
+operacao, error = client.integration_operations.match_payment(
+  sem_nota.first.id, invoice_id: sem_nota.first.candidates.first.invoiceId
+) # paymentMatch "matched", paidInvoiceId; 409 ERROR_PAYMENT_NOT_PENDING,
+# ERROR_PAYMENT_INVOICE_INVALID, ERROR_PAYMENT_INVOICE_ALREADY_PAID
 ```
 
 ## Notificações push (apps)

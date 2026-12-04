@@ -29,7 +29,7 @@ module ArquivixNotas
       end
 
       # +params+: companyId, provider, credentials (required), environment,
-      # activeFrom. The result carries +secrets+, shown only once.
+      # activeFrom, issueOnPayment. The result carries +secrets+, shown only once.
       def create(**params)
         @t.request(
           "POST", "/integrations/connections",
@@ -39,6 +39,17 @@ module ArquivixNotas
 
       def get(id)
         @t.request("GET", path(id), type: Types::IntegrationConnection)
+      end
+
+      # What a paid sale does: +issue_on_payment+ false marks as paid the
+      # invoice already issued (never issues); true issues an invoice per paid
+      # sale, and in live answers 409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED
+      # (coming soon).
+      def update(id, issue_on_payment:)
+        @t.request(
+          "PATCH", path(id),
+          json: { issueOnPayment: issue_on_payment }, type: Types::IntegrationConnection
+        )
       end
 
       # Check the credentials and identify the external account.
@@ -140,11 +151,38 @@ module ArquivixNotas
         @t.request("POST", "/integrations/operations/#{Util.enc(id)}/resolve", json: params)
       end
 
+      # Say which invoice an ambiguous or unmatched payment is for and mark it
+      # as paid.
+      def match_payment(id, invoice_id:)
+        @t.request(
+          "POST", "/integrations/operations/#{Util.enc(id)}/match",
+          json: { invoiceId: invoice_id }, type: Types::IntegrationOperation
+        )
+      end
+
+      # Try to issue the invoice again (a payment looks again for its invoice).
       def retry(id)
         @t.request(
           "POST", "/integrations/operations/#{Util.enc(id)}/retry",
           type: Types::IntegrationOperationRetry
         )
+      end
+    end
+
+    # Payments that marked no invoice as paid.
+    class IntegrationPayments < Base
+      MAPPER = ->(item) { Types::IntegrationUnmatchedPayment.from_wire(item) }
+
+      # +paymentMatch+ ambiguous (see +candidates+) or unmatched, newest first.
+      # Returns an Array.
+      def list_unmatched(environment: nil, limit: nil)
+        data, error = @t.request(
+          "GET", "/integrations/payments/unmatched",
+          query: { environment: environment, limit: limit }
+        )
+        return [nil, error] if error
+
+        [Array(data).map { |item| MAPPER.call(item) }, nil]
       end
     end
   end

@@ -10,7 +10,7 @@ Ruby SDK for the [Arquivix](https://notas.arquivix.com) Notas API. Register comp
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.7.0, 147 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.8.0, 150 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
 
 ## Installation
 
@@ -203,6 +203,20 @@ client.external_invoices.iterate(company_id: company_id, direction: "issued", ye
 end
 ```
 
+### Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```ruby
+connection, error = client.integration_connections.update(connection_id, issue_on_payment: false)
+# connection.credentialHints; create also takes issueOnPayment
+unmatched, error = client.integration_payments.list_unmatched(environment: "test")
+operation, error = client.integration_operations.match_payment(
+  unmatched.first.id, invoice_id: unmatched.first.candidates.first.invoiceId
+) # paymentMatch "matched", paidInvoiceId; 409 ERROR_PAYMENT_NOT_PENDING,
+# ERROR_PAYMENT_INVOICE_INVALID, ERROR_PAYMENT_INVOICE_ALREADY_PAID
+```
+
 ### Push notices (apps)
 
 `devices` and `notification_preferences` belong to a signed-in person (session or OAuth token of the app): called with an API key they answer `403 ERROR_USER_REQUIRED`.
@@ -261,7 +275,7 @@ client.imports.emit(job.id, send_email: true)
 template, = client.imports.download_template # CSV
 ```
 
-Also available: `client.dps_sequence`, `client.fiscal_profiles`, `client.service_tax_profiles`, `client.fiscal_portal`, and the payment-platform integrations (`client.integrations`, `client.integration_connections`, `client.integration_operations`). See the table below.
+Also available: `client.dps_sequence`, `client.fiscal_profiles`, `client.service_tax_profiles`, `client.fiscal_portal`, and the payment-platform integrations (`client.integrations`, `client.integration_connections`, `client.integration_operations`, `client.integration_payments`). See the table below.
 
 To declare a deduction from the ISS base, send `deduction:` (greater than 0 and less than `amount` minus `discount`). The invoice is still issued for the full `amount`, and you are responsible for the declared value.
 
@@ -379,8 +393,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `client.service_tax_profiles` | `list`, `create`, `update`, `remove`, `approve` |
 | `client.fiscal_portal` | `status` |
 | `client.integrations` | `list_providers` |
-| `client.integration_connections` | `list`, `create`, `get`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
-| `client.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry` |
+| `client.integration_connections` | `list`, `create`, `get`, `update`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
+| `client.integration_operations` | `list_pending`, `get`, `resolve`, `ignore`, `complete_customer`, `retry`, `match_payment` |
+| `client.integration_payments` | `list_unmatched` |
 | `client.webhooks` | `list`, `create`, `remove`, `test`, plus `deliveries.list/iterate/stats/retry` |
 | `client.credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |
 | `client.billing` | `plan`, `usage` |

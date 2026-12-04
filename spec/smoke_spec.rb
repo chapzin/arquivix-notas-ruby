@@ -2,7 +2,7 @@
 
 RSpec.describe "smoke" do
   it "loads the SDK and exposes the public surface" do
-    expect(ArquivixNotas::VERSION).to eq("0.7.0")
+    expect(ArquivixNotas::VERSION).to eq("0.8.0")
     expect(ArquivixNotas::Client).to be_a(Class)
     expect(ArquivixNotas::ArquivixApiError).to be_a(Class)
     expect(ArquivixNotas::Webhooks).to respond_to(:verify_signature)
