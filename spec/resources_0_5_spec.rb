@@ -89,4 +89,21 @@ RSpec.describe "resources added in SDK 0.5.0" do
     expect(data["regime"]).to eq("Simples Nacional")
     expect(data.values_at("excesso", "excesso_efeito", "aviso_ano_anterior")).to eq([nil, nil, nil])
   end
+
+  it "returns the next DAS of a MEI" do
+    das = { "vencimento" => "2026-12-21", "competencia" => "2026-11", "adiado_por" => "domingo" }
+    stub_request(:get, "#{BASE_URL}/v1/companies/c_1/revenue-summary")
+      .to_return(status: 200, body: body_of(revenue_summary(proximo_das: das)), headers: json_headers)
+    data, error = client.companies.revenue_summary("c_1")
+    expect(error).to be_nil
+    expect(data["proximo_das"]).to eq(das)
+  end
+
+  it "returns no next DAS outside the MEI" do
+    body = revenue_summary(regime: "Lucro Presumido", proximo_das: nil)
+    stub_request(:get, "#{BASE_URL}/v1/companies/c_1/revenue-summary")
+      .to_return(status: 200, body: body_of(body), headers: json_headers)
+    data, = client.companies.revenue_summary("c_1")
+    expect(data["proximo_das"]).to be_nil
+  end
 end

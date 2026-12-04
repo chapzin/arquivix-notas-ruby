@@ -49,6 +49,9 @@ module ArquivixNotas
       # issued here) or "externa" (issued elsewhere, imported from the national
       # portal): it filters faturado_ano, por_mes and the tops; the limit fields
       # always add both origins, and faturado_por_origem brings both totals.
+      # proximo_das is the next DAS-MEI of a MEI (vencimento YYYY-MM-DD,
+      # competencia YYYY-MM, adiado_por "sábado", "domingo", "feriado nacional"
+      # or nil); nil outside the MEI.
       def revenue_summary(id, year: nil, origem: nil)
         @t.request("GET", "/companies/#{Util.enc(id)}/revenue-summary", query: { year: year, origem: origem })
       end
