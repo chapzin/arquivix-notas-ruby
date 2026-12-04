@@ -10,7 +10,7 @@ Ruby SDK for the [Arquivix](https://notas.arquivix.com) Notas API. Register comp
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.6.0, 146 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
+Full API reference: <https://notas.arquivix.com/en/docs>. The machine-readable contract (OpenAPI 3.0, version 0.7.0, 147 operations) is at <https://notas.arquivix.com/openapi.json>; this SDK covers all of it.
 
 ## Installation
 
@@ -168,6 +168,14 @@ Save the company Pix key once: every authorized note then carries a static Pix (
 key, error = client.companies.set_pix_key(company_id, type: "cnpj", key: "12345678000195")
 pix, error = client.invoices.pix(invoice_id) # pix["copiaECola"], pix["amount"]
 client.invoices.mark_paid(invoice_id) # paidAt; unmark_paid undoes it
+```
+
+When the amount the customer pays is in doubt, the note goes without a Pix and `unavailable` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (a null reminder follows the company setting; a null due date removes it), and the list filters what is still to receive (`payment`: `receivable`, `viewed`, `paid`; the overview counts `receivable`).
+
+```ruby
+invoice, error = client.invoices.set_payment_terms(invoice_id, due_date: "2026-12-20", reminder: true)
+# errors 409 ERROR_INVOICE_NOT_PAYABLE, 422 ERROR_PAYMENT_DUE_DATE_INVALID
+page, error = client.invoices.list(payment: "receivable") # also "viewed" and "paid"
 ```
 
 ### E-mail preferences
@@ -357,7 +365,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | --- | --- |
 | `client.companies` | `create`, `get`, `update`, `remove`, `list`, `iterate`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key`, `get_payment_reminder`, `set_payment_reminder` |
 | `client.certificates` | `upload`, `list`, `remove`, `procurador` |
-| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
+| `client.invoices` | `create` (invoice or schedule), `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `get_by_external_id`, `validate`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `set_payment_terms`, `mark_paid`, `unmark_paid` |
 | `client.cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
 | `client.schedules` | `list`, `iterate`, `get`, `update`, `pause`, `resume`, `cancel`, `runs`, `iterate_runs` |
 | `client.imports` | `start`, `list`, `get`, `emit`, `rows`, `iterate_rows`, `update_row`, `discard`, `download_template`, `download_errors` |
