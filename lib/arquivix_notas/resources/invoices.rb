@@ -60,23 +60,24 @@ module ArquivixNotas
 
       # +customerTaxId+ filters by the customer's CPF or CNPJ (digits).
       # +type+ is "nfse", "nfe", "nfce" or "all"; +origin+ is "dashboard",
-      # "api", "integration", "schedule" or "import".
+      # "api", "integration", "schedule" or "import"; +payment+ is "receivable",
+      # "viewed" or "paid" (NFS-e only).
       def list(companyId: nil, status: nil, from: nil, to: nil, externalId: nil,
-               customerTaxId: nil, type: nil, origin: nil, limit: nil, cursor: nil)
+               customerTaxId: nil, type: nil, origin: nil, payment: nil, limit: nil, cursor: nil)
         query = {
           companyId: companyId, status: status, from: from, to: to,
           externalId: externalId, customerTaxId: customerTaxId,
-          type: type, origin: origin, limit: limit, cursor: cursor
+          type: type, origin: origin, payment: payment, limit: limit, cursor: cursor
         }
         @t.list_page("/invoices", query, mapper: INVOICE_MAPPER)
       end
 
       def iterate(companyId: nil, status: nil, from: nil, to: nil, externalId: nil,
-                  customerTaxId: nil, type: nil, origin: nil, limit: nil, cursor: nil, &block)
+                  customerTaxId: nil, type: nil, origin: nil, payment: nil, limit: nil, cursor: nil, &block)
         query = {
           companyId: companyId, status: status, from: from, to: to,
           externalId: externalId, customerTaxId: customerTaxId,
-          type: type, origin: origin, limit: limit, cursor: cursor
+          type: type, origin: origin, payment: payment, limit: limit, cursor: cursor
         }
         @t.iterate("/invoices", query, mapper: INVOICE_MAPPER, &block)
       end
@@ -187,10 +188,21 @@ module ArquivixNotas
         @t.request("POST", "/invoices/#{Util.enc(id)}/corrections", json: { correction: correction })
       end
 
-      # Static Pix of the net amount of an authorized note ("invoiceId",
-      # "copiaECola", "amount"); no automatic reconciliation.
+      # Static Pix of an authorized note ("invoiceId", "copiaECola", "amount",
+      # "unavailable"); no automatic reconciliation. "unavailable" ({"code",
+      # "message"} or nil) says why the note goes without a Pix when the amount
+      # the customer pays is in doubt.
       def pix(id)
         @t.request("GET", "/invoices/#{Util.enc(id)}/pix")
+      end
+
+      # Due date (YYYY-MM-DD, or nil to remove it) and payment reminder (true,
+      # false, or nil to follow the company setting) of one NFS-e. Both keys are
+      # always sent. Errors: 409 ERROR_INVOICE_NOT_PAYABLE, 422
+      # ERROR_PAYMENT_DUE_DATE_INVALID.
+      def set_payment_terms(id, due_date:, reminder:)
+        @t.request("PUT", "/invoices/#{Util.enc(id)}/payment-terms",
+                   json: { dueDate: due_date, reminder: reminder }, type: Types::Invoice)
       end
 
       # Marks the note paid by hand ("paidAt"); nothing is reconciled.

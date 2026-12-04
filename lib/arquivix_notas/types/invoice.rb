@@ -21,7 +21,10 @@ module ArquivixNotas
       :substitutesInvoiceId, :substitutionDescription, :portalFlag,
       # Customer opened the public link / issuer marked it paid by hand (no
       # automatic Pix reconciliation) / last error in plain Portuguese.
-      :viewedAt, :paidAt, :explainedError
+      :viewedAt, :paidAt, :explainedError,
+      # Due date told by the issuer (YYYY-MM-DD) and the reminder of this note
+      # (true/false overrides the company setting, nil follows it).
+      :paymentDueDate, :paymentReminder
     )
 
     # The ten invoice statuses of the contract. Treat +status+ as an open string

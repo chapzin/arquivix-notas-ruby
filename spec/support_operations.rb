@@ -24,6 +24,7 @@ OPERATIONS = {
   "invoices_getPix" => ["invoices", :pix, ["INV1"], {}],
   "invoices_markPaid" => ["invoices", :mark_paid, ["INV1"], {}],
   "invoices_unmarkPaid" => ["invoices", :unmark_paid, ["INV1"], {}],
+  "invoices_setPaymentTerms" => ["invoices", :set_payment_terms, ["INV1"], { due_date: "2026-12-20", reminder: nil }],
   "serviceCodes_suggest" => ["service_codes", :suggest, ["criação de sites"], { company_id: "C1" }],
   "companies_revenueSummary" => ["companies", :revenue_summary, ["ID1"], { year: 2026, origem: "externa" }],
   "companies_getPaymentReminder" => ["companies", :get_payment_reminder, ["ID1"], {}],
