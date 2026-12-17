@@ -6,6 +6,10 @@ module ArquivixNotas
   # Helpers for consuming Arquivix webhooks.
   module Webhooks
     SIGNATURE_PATTERN = /\Asha256=([0-9a-f]{64})\z/
+    SIGNATURE_V1_PATTERN = /\Av1=([0-9a-f]{64})\z/
+    TIMESTAMP_PATTERN = /\A[0-9]{1,12}\z/
+    # Default tolerance of +verify_signature_v1+, in seconds.
+    DEFAULT_TOLERANCE_SECONDS = 300
 
     # The events a webhook can subscribe to. +webhook.test+ is only sent by
     # +client.webhooks.test+ and cannot be subscribed.
@@ -65,14 +69,40 @@ module ArquivixNotas
 
     module_function
 
-    # Verify an ``X-Arquivix-Signature: sha256=<hex>`` header (HMAC-SHA256).
-    #
-    # Pass the raw request bytes — re-serialized JSON will not match the HMAC.
-    # Comparison is constant-time via +OpenSSL.fixed_length_secure_compare+.
+    # Verify +X-Arquivix-Timestamp+ and +X-Arquivix-Signature-V1: v1=<hex>+, the
+    # HMAC-SHA256 of <tt>"<timestamp>.<raw body>"</tt>. A timestamp more than
+    # +tolerance+ seconds away from +now+ is rejected, so a captured delivery
+    # cannot be replayed. Comparison is constant-time.
     #
     #   raw = request.body.read
-    #   ArquivixNotas::Webhooks.verify_signature(raw, headers["X-Arquivix-Signature"], secret)
+    #   ArquivixNotas::Webhooks.verify_signature_v1(
+    #     raw, headers["X-Arquivix-Timestamp"], headers["X-Arquivix-Signature-V1"], secret
+    #   )
+    def verify_signature_v1(raw_body, timestamp_header, signature_header, secret,
+                            tolerance: DEFAULT_TOLERANCE_SECONDS, now: Time.now)
+      return false unless secret.is_a?(String) && !secret.empty?
+      return false unless timestamp_header.is_a?(String) && signature_header.is_a?(String)
+
+      timestamp = timestamp_header.strip
+      return false unless TIMESTAMP_PATTERN.match?(timestamp)
+      return false if (now.to_i - timestamp.to_i).abs > tolerance
+
+      match = SIGNATURE_V1_PATTERN.match(signature_header.strip)
+      return false unless match
+
+      expected = OpenSSL::HMAC.hexdigest("SHA256", secret, "#{timestamp}.#{raw_body}")
+      constant_time_equals(match[1], expected)
+    end
+
+    # Verify the previous +X-Arquivix-Signature: sha256=<hex>+ header (HMAC of
+    # the body only). Comparison is constant-time.
+    #
+    # @deprecated Since 0.9.0. Use +verify_signature_v1+: this header has no
+    #   timestamp, so it does not stop replays, and the API sends it only until
+    #   2027-06-30.
     def verify_signature(raw_body, signature_header, secret)
+      warn("ArquivixNotas::Webhooks.verify_signature is deprecated; use verify_signature_v1 " \
+           "(X-Arquivix-Signature is sent only until 2027-06-30)", category: :deprecated)
       return false unless signature_header.is_a?(String) && secret.is_a?(String) && !secret.empty?
 
       match = SIGNATURE_PATTERN.match(signature_header.strip)

@@ -336,16 +336,25 @@ File.binwrite("nfse.pdf", file.content) unless error # also file.mime_type and f
 
 ### Verify webhook signatures
 
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `ArquivixNotas::Webhooks.verify_signature_v1` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (`tolerance:`, default 300 seconds), so a captured request cannot be replayed.
+
 ```ruby
 raw = request.body.read # the raw bytes: do not re-serialize the JSON
-sig = request.env["HTTP_X_ARQUIVIX_SIGNATURE"]
 
-if ArquivixNotas::Webhooks.verify_signature(raw, sig, secret)
+valid = ArquivixNotas::Webhooks.verify_signature_v1(
+  raw,
+  request.env["HTTP_X_ARQUIVIX_TIMESTAMP"],
+  request.env["HTTP_X_ARQUIVIX_SIGNATURE_V1"],
+  secret
+)
+if valid
   # authentic; deduplicate by the event id, the same event can arrive twice
 else
   # reject with 400
 end
 ```
+
+`ArquivixNotas::Webhooks.verify_signature` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `ArquivixNotas::Webhooks.verify_signature_v1`.
 
 `ArquivixNotas::Webhooks::EVENTS` lists the 12 events you can subscribe to (including `nfse.invoice.taker_rejected`). A webhook created with a `arquivix_test_` key only receives test events and cannot see live ones; webhook URLs that resolve to private or loopback networks are refused. The `webhook.test` event is only sent by `client.webhooks.test`.
 

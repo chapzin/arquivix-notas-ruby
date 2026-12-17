@@ -128,6 +128,28 @@ client.notification_preferences.update(invoiceViewed: false)
 client.devices.delete(aparelho["id"])
 ```
 
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `ArquivixNotas::Webhooks.verify_signature_v1` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (`tolerance:`, padrão 300 segundos): assim uma requisição capturada não pode ser repetida.
+
+```ruby
+corpo = request.body.read # os bytes crus: não serialize o JSON de novo
+
+valida = ArquivixNotas::Webhooks.verify_signature_v1(
+  corpo,
+  request.env["HTTP_X_ARQUIVIX_TIMESTAMP"],
+  request.env["HTTP_X_ARQUIVIX_SIGNATURE_V1"],
+  segredo
+)
+if valida
+  # autêntica; descarte repetidos pelo id do evento, o mesmo evento pode chegar duas vezes
+else
+  # responda 400
+end
+```
+
+`ArquivixNotas::Webhooks.verify_signature` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `ArquivixNotas::Webhooks.verify_signature_v1`.
+
 ## Usar com assistentes de IA (MCP)
 
 A mesma API está disponível para assistentes de IA pelo servidor MCP do Arquivix Notas, `https://api-notas.arquivix.com/mcp`. Dê sempre o nome `arquivix` ao servidor. Escolha como o seu assistente conecta:
